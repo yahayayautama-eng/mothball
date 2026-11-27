@@ -3,6 +3,8 @@
 See which old dev projects, and the VMs and emulators that belong to them, are eating your disk.
 Read-only: mothball moves and deletes nothing.
 
+![mothball report, made with demo data](assets/mothball-demo.png)
+
 ## What it finds
 
 - Projects you haven't touched in N days (default 90), with their size
