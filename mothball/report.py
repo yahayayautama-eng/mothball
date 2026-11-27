@@ -16,7 +16,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
 .kpis{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.kpi{background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px}
 .kpi b{display:block;font-size:20px}table{border-collapse:collapse;width:100%;background:#fff}
 th,td{border-bottom:1px solid #e5e5e5;padding:6px 8px;text-align:left;vertical-align:top}th{font-weight:600;background:#f2f2f2}
-td.n{text-align:right;white-space:nowrap}small{color:#666;word-break:break-all}.sum{color:#333;font-style:italic}
+td.n{text-align:right;white-space:nowrap}small{color:#666;word-break:break-all}.path{display:block}.sum{color:#333;font-style:italic}
 .ready{color:#106b21}.caution{color:#8a5300}.active{color:#666}ul{margin:4px 0 0 16px;padding:0}
 @media(prefers-color-scheme:dark){body{background:#161616;color:#eee}.kpi,table{background:#1f1f1f;border-color:#333}
 th{background:#262626}th,td{border-color:#333}small{color:#aaa}.sum{color:#ccc}.ready{color:#6fd389}.caution{color:#f0b35a}}"""
@@ -38,6 +38,10 @@ class Report:
 
 def gb(n: int) -> str:
     return f"{n / 2**30:.1f} GB"
+
+
+def count(n: int, noun: str) -> str:
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
 
 
 def day(ts: float) -> str:
@@ -66,7 +70,7 @@ def _project_row(p: Project) -> str:
     summary = f'<div class="sum">{e(p.summary)}</div>' if p.summary else ""
     disks = "<br>".join(f"{e(Path(v.path).name)} {gb(v.size)}" for v in p.vdisks[:5]) or "—"
     reasons = "".join(f"<li>{e(r)}</li>" for r in p.reasons)
-    return (f"<tr><td><b>{e(p.name)}</b>{summary}<small>{e(p.path)}</small></td>"
+    return (f"<tr><td><b>{e(p.name)}</b>{summary}<small class=path>{e(p.path)}</small></td>"
             f"<td class=n>{p.idle_days} d<br><small>{day(p.last_active)}</small></td>"
             f"<td class=n>{gb(p.total_bytes)}</td><td class=n>{gb(p.rebuildable_bytes)}</td>"
             f"<td>{disks}</td><td>{e(git_text(p.git))}</td>"
@@ -89,10 +93,10 @@ def render_html(r: Report) -> str:
         "<h1>Stale projects and the space they hold</h1>",
         f"<small>Scanned {e(', '.join(r.roots))} on {day(r.generated)} · stale = idle {r.stale_days}+ days</small>",
         '<div class="kpis">',
-        kpi(gb(sum(p.total_bytes for p in stale)), f"in {len(stale)} stale projects"),
+        kpi(gb(sum(p.total_bytes for p in stale)), f"in {count(len(stale), 'stale project')}"),
         kpi(gb(sum(p.rebuildable_bytes for p in stale)), "of that is rebuildable (node_modules, .venv, build…)"),
-        kpi(gb(sum(v.size for v in r.loose_vdisks)), f"in {len(r.loose_vdisks)} VM disks outside any project"),
-        kpi(gb(sum(h.size for h in r.heavy)), f"in {len(r.heavy)} Docker / WSL / emulator / Hyper-V disks"),
+        kpi(gb(sum(v.size for v in r.loose_vdisks)), f"in {count(len(r.loose_vdisks), 'VM disk')} outside any project"),
+        kpi(gb(sum(h.size for h in r.heavy)), f"in {count(len(r.heavy), 'Docker / WSL / emulator / Hyper-V disk')}"),
         "</div>",
         f"<h2>Stale projects ({len(stale)})</h2><table>{HEAD}{''.join(map(_project_row, stale))}</table>",
     ]

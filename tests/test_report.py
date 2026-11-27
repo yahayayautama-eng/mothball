@@ -39,6 +39,19 @@ def test_git_text():
     assert git_text(GitState(is_repo=True, status_ok=True, dirty=2, ahead=1, has_remote=True)) == "2 changed · 1 unpushed"
 
 
+def test_counts_use_singular_for_one():
+    from mothball.walk import VDisk
+    r = rep([proj("a", 1, "ready")])
+    r.loose_vdisks = [VDisk("C:\\vm\\x.vmdk", GIB, 0.0)]
+    out = render_html(r)
+    assert "in 1 stale project<" in out and "in 1 VM disk outside" in out
+
+
+def test_path_sits_on_its_own_line_without_summary():
+    out = render_html(rep([proj("blog", 1, "active")]))
+    assert "<b>blog</b><small class=path>" in out and ".path{display:block}" in out
+
+
 def test_json_round_trip():
     data = json.loads(to_json(rep([proj("a", 1, "ready")])))
     assert data["projects"][0]["name"] == "a" and data["stale_days"] == 90
