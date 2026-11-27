@@ -1,0 +1,22 @@
+[project]
+name = "mothball"
+version = "0.1.0"
+description = "Read-only report of stale dev projects, their VM disks, and the space they hold"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+mothball = "mothball.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["mothball"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
